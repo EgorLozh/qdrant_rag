@@ -1,0 +1,17 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.env
+documents/
+uploads/
+qdrant_data/
+.pytest_cache
+.mypy_cache
+.ruff_cache
+*.md
+.cursor
+# Ускоряет передачу контекста в docker build (в образ не нужны)
+scripts/
+services/rag_api/**/__pycache__
