@@ -11,6 +11,7 @@ class Settings(BaseSettings):
 
     vector_size: int = 1024
     embed_batch_max: int = 64
+    embed_http_timeout_sec: float = 600.0
     chunk_size: int = 512
     chunk_overlap: int = 128
     max_upload_mb: int = 50

@@ -17,10 +17,13 @@ async def lifespan(app: FastAPI):
     get_qdrant_client()
     get_http_client()
     logger.info(
-        "rag-api started qdrant=%s embedding=%s ollama=%s",
+        "rag-api started qdrant=%s embedding=%s ollama=%s "
+        "embed_batch_max=%s embed_http_timeout_sec=%s",
         settings.qdrant_url,
         settings.embedding_base_url,
         settings.ollama_base_url,
+        settings.embed_batch_max,
+        settings.embed_http_timeout_sec,
     )
     yield
     get_http_client().close()
