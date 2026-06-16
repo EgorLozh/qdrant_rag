@@ -1,0 +1,731 @@
+{
+  "source_dir": "/corpus",
+  "file_count": 80,
+  "parsed_ok": 80,
+  "parse_errors": 0,
+  "total_chars": 1488995,
+  "errors": [],
+  "parsed_via": "docker/rag-api",
+  "files": [
+    {
+      "filename": "000129.doc",
+      "suffix": ".doc",
+      "size_bytes": 118272,
+      "sha256": "8c8fa9e6f5451edcb36b2eb28844dd3480913562e391157ac3a1157285697b2f",
+      "char_count": 22362,
+      "word_count": 2092,
+      "parse_ok": true
+    },
+    {
+      "filename": "000130.doc",
+      "suffix": ".doc",
+      "size_bytes": 169472,
+      "sha256": "62521d8575fdf201d06b16d38a6f1547f2b122e4a569af52a5583f9b75798ee4",
+      "char_count": 35677,
+      "word_count": 3672,
+      "parse_ok": true
+    },
+    {
+      "filename": "000169.doc",
+      "suffix": ".doc",
+      "size_bytes": 1604608,
+      "sha256": "a167e6626d94d1a2e3c9cef24af6d26186e13681659082b05b7449a7c6a44c3f",
+      "char_count": 353390,
+      "word_count": 33537,
+      "parse_ok": true
+    },
+    {
+      "filename": "16ebf32f1db0418d57bf326a6b732579.doc",
+      "suffix": ".doc",
+      "size_bytes": 96768,
+      "sha256": "ca3ceb38785f62cbaf23b41b2215a70a3adef3a36d7b1fc6626277e18bb1a13d",
+      "char_count": 13257,
+      "word_count": 1779,
+      "parse_ok": true
+    },
+    {
+      "filename": "1754294211.doc",
+      "suffix": ".doc",
+      "size_bytes": 114688,
+      "sha256": "55b9932df0d5314c69a2414c37759c907666453c46dbc5f0c021c0a351ee0184",
+      "char_count": 30203,
+      "word_count": 2846,
+      "parse_ok": true
+    },
+    {
+      "filename": "1754294212.doc",
+      "suffix": ".doc",
+      "size_bytes": 103424,
+      "sha256": "a7b9900a20edfa7ef9cf0040bc0542bee11206be8a37b0aeea664bdf2a3c86cf",
+      "char_count": 29990,
+      "word_count": 2857,
+      "parse_ok": true
+    },
+    {
+      "filename": "1754294213.doc",
+      "suffix": ".doc",
+      "size_bytes": 83456,
+      "sha256": "bb21e1137972db2011e6ecdd2a08f840ee1a00d9df908cc788357fbb1f978db0",
+      "char_count": 20481,
+      "word_count": 1822,
+      "parse_ok": true
+    },
+    {
+      "filename": "1754294214.doc",
+      "suffix": ".doc",
+      "size_bytes": 90624,
+      "sha256": "42515a0afea5c92b8fc6f93e7ff109e1583bc71138753d8d153885cb05dcec5d",
+      "char_count": 24853,
+      "word_count": 2289,
+      "parse_ok": true
+    },
+    {
+      "filename": "1754294215.doc",
+      "suffix": ".doc",
+      "size_bytes": 89600,
+      "sha256": "bdb67c7338d6dc23f04c6d6d69e522d93b54471df4625dd2f9bf3ca7b7772c6a",
+      "char_count": 24550,
+      "word_count": 2252,
+      "parse_ok": true
+    },
+    {
+      "filename": "1754294216.doc",
+      "suffix": ".doc",
+      "size_bytes": 103936,
+      "sha256": "efb60743b3ea844e49a5a04b47cd337a578d59b07b5815172c3cdcfd71190da0",
+      "char_count": 29285,
+      "word_count": 2765,
+      "parse_ok": true
+    },
+    {
+      "filename": "19589168965c02571537a452c0d55cb2.doc",
+      "suffix": ".doc",
+      "size_bytes": 50688,
+      "sha256": "320212c0c6532fa76cb8cac954214eb813f8165ea9b8d271f0d7abbd9563f960",
+      "char_count": 3950,
+      "word_count": 291,
+      "parse_ok": true
+    },
+    {
+      "filename": "22-01-2026-polozhenie-po-oplate-truda---ot-15012026-s-01012026.doc",
+      "suffix": ".doc",
+      "size_bytes": 880640,
+      "sha256": "97b43f1635aded818dfb2c4c02de36ad9718dde38bf2e78600cf4a1f248b01ae",
+      "char_count": 142676,
+      "word_count": 13173,
+      "parse_ok": true
+    },
+    {
+      "filename": "29-12-2023-kollektivnyj-dogovor-2024-2026--30062023.doc",
+      "suffix": ".doc",
+      "size_bytes": 289280,
+      "sha256": "ff2755743c0ee0f7c5cbc89f7c71528001237306d65042977b545792cabe0173",
+      "char_count": 87994,
+      "word_count": 9969,
+      "parse_ok": true
+    },
+    {
+      "filename": "52d8233faba36cf726987c53abd47c31.docx",
+      "suffix": ".docx",
+      "size_bytes": 4712194,
+      "sha256": "61e9a612657d989046da200e188bd48fd6b488950f811a3b043011d5bc7ad825",
+      "char_count": 14933,
+      "word_count": 2223,
+      "parse_ok": true
+    },
+    {
+      "filename": "57b35152b03909b12af8a87e202164f9.doc",
+      "suffix": ".doc",
+      "size_bytes": 50688,
+      "sha256": "320212c0c6532fa76cb8cac954214eb813f8165ea9b8d271f0d7abbd9563f960",
+      "char_count": 3950,
+      "word_count": 291,
+      "parse_ok": true
+    },
+    {
+      "filename": "912b426479b7db0b1a282229a0c8401c.doc",
+      "suffix": ".doc",
+      "size_bytes": 987136,
+      "sha256": "cf082180807c085714eff90b316998d8c53a964ad9d5b2306d25f082f72c8ce5",
+      "char_count": 67431,
+      "word_count": 6687,
+      "parse_ok": true
+    },
+    {
+      "filename": "IzhSTU_policy_for_confidentiality.docx",
+      "suffix": ".docx",
+      "size_bytes": 18631,
+      "sha256": "db9bdfb5ad4fba9087957fa979c52d901234c40bf4131ccdb1a7baf4152a0a7a",
+      "char_count": 6618,
+      "word_count": 753,
+      "parse_ok": true
+    },
+    {
+      "filename": "Pravila_ispolzovanija_informacii.docx",
+      "suffix": ".docx",
+      "size_bytes": 24281,
+      "sha256": "2818a915c9f883c0ca7388b9813a88d1ba4977ae93755e7a211c7ebcb115a2b3",
+      "char_count": 9482,
+      "word_count": 1166,
+      "parse_ok": true
+    },
+    {
+      "filename": "b5a525b6304ee9f52084f1095577e56b.doc",
+      "suffix": ".doc",
+      "size_bytes": 1740288,
+      "sha256": "6082840ab1ae2eb7036d0f590fe2d46716f8a6a04598857827b863c28f923155",
+      "char_count": 96951,
+      "word_count": 7527,
+      "parse_ok": true
+    },
+    {
+      "filename": "c0459c52751606bd259f19fa30d0b448.docx",
+      "suffix": ".docx",
+      "size_bytes": 1763346,
+      "sha256": "c15326ee4479ff6ce143317f3acf34380cb430c81a79da80bc0a8edb0e2c436c",
+      "char_count": 18630,
+      "word_count": 2649,
+      "parse_ok": true
+    },
+    {
+      "filename": "f-2-19-spo.doc",
+      "suffix": ".doc",
+      "size_bytes": 90112,
+      "sha256": "319a5c8de1686fef9b2b688d0205434fedeeb455bec33236b86e661e605459e0",
+      "char_count": 24660,
+      "word_count": 2246,
+      "parse_ok": true
+    },
+    {
+      "filename": "Б01-210-1оз_.doc",
+      "suffix": ".doc",
+      "size_bytes": 101376,
+      "sha256": "38f068704a6e5487c990ba603ce3a6a4c60c849eb9a9622b5932caf589e2910f",
+      "char_count": 8677,
+      "word_count": 898,
+      "parse_ok": true
+    },
+    {
+      "filename": "Заявление в детский сад 2024.docx",
+      "suffix": ".docx",
+      "size_bytes": 37878,
+      "sha256": "31c9493972e80aa11a1d95e7a391f01e40745b8d1e83ccfe0b0d750191f4ab13",
+      "char_count": 10669,
+      "word_count": 949,
+      "parse_ok": true
+    },
+    {
+      "filename": "Инфо_сообщение_ЛНЧ-2026.docx",
+      "suffix": ".docx",
+      "size_bytes": 51409,
+      "sha256": "9d0243e38bbe91bfdfb0a4c7743f3832346a0c4e73fe34621f520a781a929e95",
+      "char_count": 4564,
+      "word_count": 577,
+      "parse_ok": true
+    },
+    {
+      "filename": "Информационное_письмо_о_тестовом_доступе_к_Платформе_PROFобразование_для_размещения_на_сайте_1.doc",
+      "suffix": ".doc",
+      "size_bytes": 38400,
+      "sha256": "1655673660bb996543ef9e36693e87744a64196dfb2e968d8fb4cd29185aab67",
+      "char_count": 2574,
+      "word_count": 259,
+      "parse_ok": true
+    },
+    {
+      "filename": "Консультации_ПО_2024-2025_2 п.г..docx",
+      "suffix": ".docx",
+      "size_bytes": 20485,
+      "sha256": "1ea484ce78bfc199c6fde97a5194c16fe94e46fd4aceb342f1c6b6c338a7193b",
+      "char_count": 113,
+      "word_count": 13,
+      "parse_ok": true
+    },
+    {
+      "filename": "М01-210-11оз.doc",
+      "suffix": ".doc",
+      "size_bytes": 104960,
+      "sha256": "2c6817242005b6585ece02b7132c63947d0fba310a9d0f2278cbea3d2c44d73e",
+      "char_count": 8595,
+      "word_count": 881,
+      "parse_ok": true
+    },
+    {
+      "filename": "НИБ.doc",
+      "suffix": ".doc",
+      "size_bytes": 348160,
+      "sha256": "a57677b6d8d3efa26867a12a583efe413c3b253e7d4064272edfa93a50a98f3c",
+      "char_count": 144074,
+      "word_count": 9807,
+      "parse_ok": true
+    },
+    {
+      "filename": "Прил. А Форма макета программы повышения квалификации.docx",
+      "suffix": ".docx",
+      "size_bytes": 72777,
+      "sha256": "d2b9249a37db78aab3c99a3e697a9bdd1222db5e40b0fcb26e8360a6513f69fe",
+      "char_count": 14541,
+      "word_count": 1590,
+      "parse_ok": true
+    },
+    {
+      "filename": "Прил. Б Форма макета программы профессиональной переподготовки.docx",
+      "suffix": ".docx",
+      "size_bytes": 62681,
+      "sha256": "616b80324442b28f8ac70aa2472e842bd7a590366cfafc4901b8f20d298775a6",
+      "char_count": 17982,
+      "word_count": 1972,
+      "parse_ok": true
+    },
+    {
+      "filename": "Прил. В Шаблон расписания занятий.docx",
+      "suffix": ".docx",
+      "size_bytes": 14345,
+      "sha256": "2c9fdac1d629677ce862953d72352ce73d8b116a8a350a4a04bb9efe6355ebc1",
+      "char_count": 104,
+      "word_count": 8,
+      "parse_ok": true
+    },
+    {
+      "filename": "Прил. Г Форма экзаменационной и зачетной ведомости.docx",
+      "suffix": ".docx",
+      "size_bytes": 14065,
+      "sha256": "3734ee8e250c2257dd68d81a72420fe985671b95dbf9932bdbb091d5e97df4b8",
+      "char_count": 1357,
+      "word_count": 102,
+      "parse_ok": true
+    },
+    {
+      "filename": "Прил. Д Форма заявления слушателя о перезачете учебных предметов, курсов, дисциплин (модулей), практик.docx",
+      "suffix": ".docx",
+      "size_bytes": 14091,
+      "sha256": "5885da6bc3eb667d1765cd4b4e38aa73f12191d04c6e71ef1292fdd667a83ba7",
+      "char_count": 1120,
+      "word_count": 80,
+      "parse_ok": true
+    },
+    {
+      "filename": "Прил. Е Форма протокола перезачета учебных предметов, курсов, дисциплин (модулей), практик.docx",
+      "suffix": ".docx",
+      "size_bytes": 14083,
+      "sha256": "5893e17478ad12d8ee76e85ef03117e209f0dff1a84ab3c001e36a9fbabcc619",
+      "char_count": 1629,
+      "word_count": 127,
+      "parse_ok": true
+    },
+    {
+      "filename": "Прил. Ж Форма журнала учебных занятий.docx",
+      "suffix": ".docx",
+      "size_bytes": 13149,
+      "sha256": "bbd5c8abcdbd1e6b0e5553aae5db04468b5de968e47cc4652525abee2b3cc709",
+      "char_count": 430,
+      "word_count": 43,
+      "parse_ok": true
+    },
+    {
+      "filename": "Прил. М Форма заявления слушателя об отчислении.docx",
+      "suffix": ".docx",
+      "size_bytes": 13159,
+      "sha256": "a3c3ea07550b8b8dfdd9b0b808d70c6d103af48f4e9fa88b8675a42bb0c7cfbf",
+      "char_count": 596,
+      "word_count": 35,
+      "parse_ok": true
+    },
+    {
+      "filename": "Прил. Н Форма представления об отчислении слушателя.docx",
+      "suffix": ".docx",
+      "size_bytes": 12839,
+      "sha256": "73cfb9b41f4380b662fd1ec94f9457750d637bcb5ca67bf127ef50e889c2ad04",
+      "char_count": 472,
+      "word_count": 27,
+      "parse_ok": true
+    },
+    {
+      "filename": "Прил. П Форма приказа об отчислении по инициативе слушателя.docx",
+      "suffix": ".docx",
+      "size_bytes": 13680,
+      "sha256": "2a2534acc8a6193ee58983260e0ccbc0938911d6163a1cc3b991b3e016fd2dde",
+      "char_count": 1245,
+      "word_count": 104,
+      "parse_ok": true
+    },
+    {
+      "filename": "Прил. Р Форма приказа об отчислении по инициативе Университета.docx",
+      "suffix": ".docx",
+      "size_bytes": 13883,
+      "sha256": "3b758f9a4dd5ce5e10c71320e674b18628581dd8d15eb9f04959bb0d493e1b26",
+      "char_count": 1649,
+      "word_count": 136,
+      "parse_ok": true
+    },
+    {
+      "filename": "Прил. С  Форма справки об обучении.docx",
+      "suffix": ".docx",
+      "size_bytes": 17399,
+      "sha256": "5c6e248c7cf7568df6e9c89d06dcd5871d06ac1b1a369ff7c381cc701bdbdc58",
+      "char_count": 1221,
+      "word_count": 118,
+      "parse_ok": true
+    },
+    {
+      "filename": "Прил. Т Форма заявления о восстановлении в число слушателей.docx",
+      "suffix": ".docx",
+      "size_bytes": 13914,
+      "sha256": "a57120ee48166cb8e3b8d8aaa1546f2a4b64503ca1fe9ef156b65db13c02cc3a",
+      "char_count": 847,
+      "word_count": 49,
+      "parse_ok": true
+    },
+    {
+      "filename": "Прил. У Форма приказа о восстановлении.docx",
+      "suffix": ".docx",
+      "size_bytes": 13888,
+      "sha256": "30bc60b213f76809143ee74f8f794f4504920da6db0e0dbcefb7694f5e7d167c",
+      "char_count": 1361,
+      "word_count": 126,
+      "parse_ok": true
+    },
+    {
+      "filename": "Прил. Ф Форма заявки на расчет стоимости обучения.docx",
+      "suffix": ".docx",
+      "size_bytes": 13403,
+      "sha256": "fbd572b71348f995e86849510a18e6253a2fefb241338baa66dbadbb24580131",
+      "char_count": 653,
+      "word_count": 63,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение А Форма приказа о переносе срока прохождения итоговой аттестации.docx",
+      "suffix": ".docx",
+      "size_bytes": 14453,
+      "sha256": "01f495995052130f98659a780695fa1b6790eb07d42977cd78ab7b197dc9fd4a",
+      "char_count": 1530,
+      "word_count": 149,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение Б Образец заявления о переносе прохождения итоговой аттестации.docx",
+      "suffix": ".docx",
+      "size_bytes": 13334,
+      "sha256": "8caa08a943037e598fce0014744797aacd4cea0b669ef0fda52afd026581576f",
+      "char_count": 624,
+      "word_count": 41,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение В Форма справки об обучении.docx",
+      "suffix": ".docx",
+      "size_bytes": 17143,
+      "sha256": "beae518e6102faedd8001323f9095b2a85880ec4efe00f16c346ca75b11e7000",
+      "char_count": 1068,
+      "word_count": 99,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение Г Форма приказа об утверждении расписания проведения итоговой аттестации.docx",
+      "suffix": ".docx",
+      "size_bytes": 15012,
+      "sha256": "28fefd96e2bc15bba2494f7fe9cf38d36d57ad8679040910c362138892105154",
+      "char_count": 1000,
+      "word_count": 90,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение Д Форма приказа об отчислении слушателей в связи с завершением обучения по ППП.docx",
+      "suffix": ".docx",
+      "size_bytes": 14148,
+      "sha256": "f2aafa509c216a2d94896c684d2c5b6c210129790c31065dadfbf93793a6a46c",
+      "char_count": 1444,
+      "word_count": 152,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение Е Форма приказа об отчислении слушателей в связи с завершением обучения по ППК.docx",
+      "suffix": ".docx",
+      "size_bytes": 14109,
+      "sha256": "1335dd7b178a7193047a5f9b35733483073698204b43860a5554734121197873",
+      "char_count": 1476,
+      "word_count": 145,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение Ж Форма протокола заседания ИАК по защите ИАР по  ППП с присвоением квалификации.docx",
+      "suffix": ".docx",
+      "size_bytes": 13813,
+      "sha256": "618658dfa5189ca1cf43340d0f347b455febed0b54bcab1ec9070c31f94c1dca",
+      "char_count": 3088,
+      "word_count": 238,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение З Форма протокола заседания ИАК по защите ИАР по ППП без присвоения квалификации.docx",
+      "suffix": ".docx",
+      "size_bytes": 14405,
+      "sha256": "5ad2e335a199ca204858a7c20a08246ee481395f610ef0ede5171e50bf8ddd09",
+      "char_count": 3653,
+      "word_count": 280,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение К Форма протокола заседания ИАК по приему итогового экзамена по ППП.docx",
+      "suffix": ".docx",
+      "size_bytes": 13463,
+      "sha256": "7fbe419a70e2d04052acac96bbff846c69fa7cb82d1dc903d54e0d7e1b289da4",
+      "char_count": 1450,
+      "word_count": 103,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение Л Форма ведомости итог.аттест. по ППК без формирования ИАК.docx",
+      "suffix": ".docx",
+      "size_bytes": 13545,
+      "sha256": "60dd3f0381d2b20f5f928b8c8d9bdcdbaa7d401da54cc9bed4d0f72887281877",
+      "char_count": 1111,
+      "word_count": 75,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение М Форма протокола итог. аттес. по ППК с формированием комиссии.docx",
+      "suffix": ".docx",
+      "size_bytes": 13639,
+      "sha256": "258388085b9fad9e40eb1193ad574f147ed2fd0ea3baff3904d3a04a1b3ae895",
+      "char_count": 1489,
+      "word_count": 94,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение Н Форма приказа об утверждении ИАК.docx",
+      "suffix": ".docx",
+      "size_bytes": 16541,
+      "sha256": "92e1ea010058376fd440190dfb4ce1958b3836094af06e6485890de8b0c505e6",
+      "char_count": 1564,
+      "word_count": 145,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение О Форма отчета о работе ИАК.docx",
+      "suffix": ".docx",
+      "size_bytes": 15339,
+      "sha256": "5a6a49a728b1366b8796b0688bf207182197adae6270dc817d814fcc92ca8a5a",
+      "char_count": 2335,
+      "word_count": 218,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение П Форма приказа об утверждении тем итоговой аттестационной работы.docx",
+      "suffix": ".docx",
+      "size_bytes": 14887,
+      "sha256": "17f10d54be17e87610c15dba833762bd25f2e8cf83ec53332d4627182bf649ff",
+      "char_count": 1500,
+      "word_count": 148,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение Р Форма журнала регистрации апелляций от слушателей по результатам итоговой аттестации.docx",
+      "suffix": ".docx",
+      "size_bytes": 12870,
+      "sha256": "daa59a49d48732a3f344d7102e6146df39cbd04e5181b6d8681261c945b74e65",
+      "char_count": 77,
+      "word_count": 9,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение С Форма протокола заседания апелляционной комиссии.docx",
+      "suffix": ".docx",
+      "size_bytes": 17346,
+      "sha256": "2fcb3953e2a0949c545675e72ab7170ea7faf6659c8e7343c163f2c9f901b6fb",
+      "char_count": 1886,
+      "word_count": 117,
+      "parse_ok": true
+    },
+    {
+      "filename": "Приложение.docx",
+      "suffix": ".docx",
+      "size_bytes": 1648766,
+      "sha256": "867b750ee3c545a3cce9a54170ac28b337d38179ff0740c58a58deff5597ff57",
+      "char_count": 154,
+      "word_count": 22,
+      "parse_ok": true
+    },
+    {
+      "filename": "Регламент и требования к докладам конференции -присоединить к тексту ссылкой.docx",
+      "suffix": ".docx",
+      "size_bytes": 14970,
+      "sha256": "8c355f248891ef85aeaa535a07edc71f970d7c941d8240e6758f8a28781d0a9e",
+      "char_count": 2994,
+      "word_count": 436,
+      "parse_ok": true
+    },
+    {
+      "filename": "Списки победителей и номинантов.doc",
+      "suffix": ".doc",
+      "size_bytes": 50688,
+      "sha256": "8329d3119cc47996be8fba18e9f85fc3fbc68b7e4df80fb4543877b2754275dc",
+      "char_count": 7952,
+      "word_count": 715,
+      "parse_ok": true
+    },
+    {
+      "filename": "Требования к уровню образования.doc",
+      "suffix": ".doc",
+      "size_bytes": 42496,
+      "sha256": "8d5700edd63e1da36c12874251a88e9a6af779b5c0223e5afc02c55ad5cf3499",
+      "char_count": 2811,
+      "word_count": 240,
+      "parse_ok": true
+    },
+    {
+      "filename": "Условия приема на обучение по договорам.doc",
+      "suffix": ".doc",
+      "size_bytes": 28160,
+      "sha256": "36aa703d362cab18e90aaf3e36dd61c6cf3afbb9a8fed07883b9288cdd862301",
+      "char_count": 2782,
+      "word_count": 301,
+      "parse_ok": true
+    },
+    {
+      "filename": "Ф.1-24 ВО.doc",
+      "suffix": ".doc",
+      "size_bytes": 110592,
+      "sha256": "23bd1c4fd2eaacf35d64dda78d1eccecaff42d2eea3a4ae8a7e5ad9d56128ebf",
+      "char_count": 28189,
+      "word_count": 2618,
+      "parse_ok": true
+    },
+    {
+      "filename": "Ф.10-24 доп. общеобразовательные программы.doc",
+      "suffix": ".doc",
+      "size_bytes": 80896,
+      "sha256": "61e726f2658074f4737715673ac6f1e385ed3b9e8cab068cfa27259750d04468",
+      "char_count": 19264,
+      "word_count": 1681,
+      "parse_ok": true
+    },
+    {
+      "filename": "Ф.11-20 о практической подготовке.doc",
+      "suffix": ".doc",
+      "size_bytes": 65536,
+      "sha256": "d1f134c10dad157f85641df275695a2950aba67e54ee7102537b0e7de85036f5",
+      "char_count": 11850,
+      "word_count": 1038,
+      "parse_ok": true
+    },
+    {
+      "filename": "Ф.12-24 переподготовка.doc",
+      "suffix": ".doc",
+      "size_bytes": 85504,
+      "sha256": "ffc35f2b4dea8b9e6b3b7cd035060b43b81b38eb3b802101380469218ad72d04",
+      "char_count": 23691,
+      "word_count": 2150,
+      "parse_ok": true
+    },
+    {
+      "filename": "Ф.2-24 СПО.doc",
+      "suffix": ".doc",
+      "size_bytes": 99328,
+      "sha256": "b1944895b5b7e3db297be124fd4d5463844cd86a9db2b8d97424ebb08e6f7b7f",
+      "char_count": 28003,
+      "word_count": 2625,
+      "parse_ok": true
+    },
+    {
+      "filename": "Ф.21-24 аспирантура.doc",
+      "suffix": ".doc",
+      "size_bytes": 100864,
+      "sha256": "91df7f31756b86df324f8514ffece370970bcc27c9b32b05a7e8814c00f987a7",
+      "char_count": 27991,
+      "word_count": 2625,
+      "parse_ok": true
+    },
+    {
+      "filename": "Форма заявки ЛНЧ-2026.docx",
+      "suffix": ".docx",
+      "size_bytes": 13086,
+      "sha256": "2db024e2a6f86e1cac494db559e2555270ca3532981880167dcff8b406e7bd35",
+      "char_count": 157,
+      "word_count": 22,
+      "parse_ok": true
+    },
+    {
+      "filename": "Форма заявки на присуждение статуса ВНШ.docx",
+      "suffix": ".docx",
+      "size_bytes": 35546,
+      "sha256": "0fd7e01702bbc85d60e0d1c9e4f9bca40878bc51ef56d68afd97dc6f39ea593f",
+      "char_count": 3871,
+      "word_count": 484,
+      "parse_ok": true
+    },
+    {
+      "filename": "Форма заявки.docx",
+      "suffix": ".docx",
+      "size_bytes": 44049,
+      "sha256": "7aeff523f8acab5de8ec30af12228a18d063d40139c0b4f033d9fb30c504a874",
+      "char_count": 9705,
+      "word_count": 998,
+      "parse_ok": true
+    },
+    {
+      "filename": "Шаблон статьи ЛНЧ-2026.docx",
+      "suffix": ".docx",
+      "size_bytes": 21003,
+      "sha256": "5f8f955ad5d399fd1adba63256830fd6c73610cac5d64fdf2ec02f7830fa7c59",
+      "char_count": 1686,
+      "word_count": 244,
+      "parse_ok": true
+    },
+    {
+      "filename": "заявление-на стажировку-бакалавры.docx",
+      "suffix": ".docx",
+      "size_bytes": 14295,
+      "sha256": "1f64d1773334492e578df6f8ce0dedd29435dc0729b432180a3b6dea5785f4c6",
+      "char_count": 669,
+      "word_count": 66,
+      "parse_ok": true
+    },
+    {
+      "filename": "заявление-на-стажировку-магистранты.docx",
+      "suffix": ".docx",
+      "size_bytes": 14558,
+      "sha256": "37730c028283b7da4927320bd08b756c07665e91846dec3ad1494523575c679c",
+      "char_count": 830,
+      "word_count": 74,
+      "parse_ok": true
+    },
+    {
+      "filename": "план-стажировки-бакалавры-2020.docx",
+      "suffix": ".docx",
+      "size_bytes": 14400,
+      "sha256": "079f8952039821695f1f935a2c4a36057b199bf90213b9df6090017e5a3930d2",
+      "char_count": 679,
+      "word_count": 47,
+      "parse_ok": true
+    },
+    {
+      "filename": "план-стажировки-магистранты-2020.docx",
+      "suffix": ".docx",
+      "size_bytes": 14876,
+      "sha256": "e995e1b42370c874c53aa610d37568f7556f98e6a7fbfc60bede47bf7852cfe8",
+      "char_count": 637,
+      "word_count": 52,
+      "parse_ok": true
+    },
+    {
+      "filename": "разъясн. для обучающихся.docx",
+      "suffix": ".docx",
+      "size_bytes": 12721,
+      "sha256": "a24dcf43f54581ad83758a35987748313ca593c42f760b81c26d1f70c5071649",
+      "char_count": 2241,
+      "word_count": 239,
+      "parse_ok": true
+    },
+    {
+      "filename": "разъясн.для работников.docx",
+      "suffix": ".docx",
+      "size_bytes": 12137,
+      "sha256": "782878b98677f59d2ee84071c2836b5fb90d35fce1dbfcacf3eb30d4b4b153a3",
+      "char_count": 1748,
+      "word_count": 195,
+      "parse_ok": true
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "url": "http://192.168.0.109:8000",
+  "captured_at": "2026-06-13T18:37:28.816712+00:00",
+  "health": {
+    "status": "ok",
+    "qdrant": true,
+    "embedding": true,
+    "ollama": true
+  },
+  "collections": [
+    {
+      "name": "test"
+    }
+  ],
+  "collection_stats": {
+    "name": "test",
+    "points_count": 1886,
+    "status": "green"
+  }
+}

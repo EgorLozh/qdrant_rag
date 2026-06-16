@@ -1,0 +1,141 @@
+{
+  "url": "https://ai.feedmerdev.ru",
+  "captured_at": "2026-06-13T18:37:29.366816+00:00",
+  "basic_auth": true,
+  "api_key": true,
+  "health_status": 200,
+  "/api/v1/knowledge/": {
+    "items": [
+      {
+        "id": "2e74e0ea-c9a7-488a-a2e2-521ceeb8d343",
+        "user_id": "6e14b45b-d6b7-41b3-9c78-914fc209415d",
+        "name": "istu 3",
+        "description": "from egor",
+        "meta": null,
+        "access_grants": [],
+        "created_at": 1779705775,
+        "updated_at": 1779705775,
+        "user": {
+          "id": "6e14b45b-d6b7-41b3-9c78-914fc209415d",
+          "name": "evgeny",
+          "role": "admin",
+          "email": "evgeny.bd3@gmail.com"
+        },
+        "write_access": true
+      },
+      {
+        "id": "2c550b6b-c459-48c1-8d5a-3de0568743fe",
+        "user_id": "6e14b45b-d6b7-41b3-9c78-914fc209415d",
+        "name": "new istu",
+        "description": "new istu",
+        "meta": null,
+        "access_grants": [],
+        "created_at": 1779697702,
+        "updated_at": 1779697702,
+        "user": {
+          "id": "6e14b45b-d6b7-41b3-9c78-914fc209415d",
+          "name": "evgeny",
+          "role": "admin",
+          "email": "evgeny.bd3@gmail.com"
+        },
+        "write_access": true
+      },
+      {
+        "id": "4e54cec6-ea7e-4592-afa3-a41320468420",
+        "user_id": "6e14b45b-d6b7-41b3-9c78-914fc209415d",
+        "name": "TK_RF",
+        "description": "tk",
+        "meta": null,
+        "access_grants": [
+          {
+            "id": "063527c6-13db-477c-bee6-38604d8cddd0",
+            "resource_type": "knowledge",
+            "resource_id": "4e54cec6-ea7e-4592-afa3-a41320468420",
+            "principal_type": "user",
+            "principal_id": "*",
+            "permission": "read",
+            "created_at": 1779425377
+          }
+        ],
+        "created_at": 1779278702,
+        "updated_at": 1779278702,
+        "user": {
+          "id": "6e14b45b-d6b7-41b3-9c78-914fc209415d",
+          "name": "evgeny",
+          "role": "admin",
+          "email": "evgeny.bd3@gmail.com"
+        },
+        "write_access": true
+      },
+      {
+        "id": "160f11e7-f809-4c90-9a2a-aa5129642086",
+        "user_id": "6e14b45b-d6b7-41b3-9c78-914fc209415d",
+        "name": "ISTU_HR",
+        "description": "HR DOCS",
+        "meta": null,
+        "access_grants": [],
+        "created_at": 1779094679,
+        "updated_at": 1779094679,
+        "user": {
+          "id": "6e14b45b-d6b7-41b3-9c78-914fc209415d",
+          "name": "evgeny",
+          "role": "admin",
+          "email": "evgeny.bd3@gmail.com"
+        },
+        "write_access": true
+      },
+      {
+        "id": "9434401f-f099-4fc9-8b2e-71ce1c816979",
+        "user_id": "6e14b45b-d6b7-41b3-9c78-914fc209415d",
+        "name": "ISTU",
+        "description": "ISTU",
+        "meta": null,
+        "access_grants": [],
+        "created_at": 1779085945,
+        "updated_at": 1779085945,
+        "user": {
+          "id": "6e14b45b-d6b7-41b3-9c78-914fc209415d",
+          "name": "evgeny",
+          "role": "admin",
+          "email": "evgeny.bd3@gmail.com"
+        },
+        "write_access": true
+      }
+    ],
+    "total": 5
+  },
+  "/api/v1/knowledge/2e74e0ea-c9a7-488a-a2e2-521ceeb8d343": {
+    "id": "2e74e0ea-c9a7-488a-a2e2-521ceeb8d343",
+    "user_id": "6e14b45b-d6b7-41b3-9c78-914fc209415d",
+    "name": "istu 3",
+    "description": "from egor",
+    "meta": null,
+    "access_grants": [],
+    "created_at": 1779705775,
+    "updated_at": 1779705775,
+    "files": null,
+    "write_access": true
+  },
+  "/api/v1/retrieval/embedding": {
+    "status": true,
+    "RAG_EMBEDDING_ENGINE": "ollama",
+    "RAG_EMBEDDING_MODEL": "bge-m3:567m",
+    "RAG_EMBEDDING_BATCH_SIZE": 16,
+    "ENABLE_ASYNC_EMBEDDING": true,
+    "RAG_EMBEDDING_CONCURRENT_REQUESTS": 0,
+    "openai_config": {
+      "url": "https://api.openai.com/v1",
+      "key": ""
+    },
+    "ollama_config": {
+      "url": "http://localhost:11434",
+      "key": ""
+    },
+    "azure_openai_config": {
+      "url": "",
+      "key": "",
+      "version": ""
+    }
+  },
+  "kb_id": "2e74e0ea-c9a7-488a-a2e2-521ceeb8d343"
+}
