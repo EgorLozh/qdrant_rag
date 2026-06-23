@@ -140,8 +140,13 @@ uvicorn app.main:app --reload --port 8000
 | POST | `/collections/{name}/documents` | Загрузка файла (202 + job) |
 | GET | `/jobs/{job_id}` | Статус индексации |
 | POST | `/collections/{name}/query` | RAG-ответ |
+| POST | `/collections/{name}/retrieve` | Только retrieval (без LLM) |
 
 Поддерживаемые форматы: PDF, DOC (Word 97–2003), DOCX, TXT, MD.
+
+## Бенчмарк vs OpenWebUI
+
+Сравнительный бенчмарк на корпусе ИЖГТУ: [`benchmarks/README.md`](benchmarks/README.md).
 
 Для `.doc` в контейнере используется [antiword](https://www.winfield.demon.nl/) с mapping `cp1251.txt` (русский текст).
 

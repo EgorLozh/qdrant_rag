@@ -5,90 +5,79 @@ from __future__ import annotations
 
 import argparse
 import statistics
-import sys
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 from scripts.io_utils import read_jsonl, write_json
+from scripts.judge_responses import SCORE_DIMENSIONS
 from scripts.retrieval_metrics import compute_retrieval_metrics
+from scripts.systems import BENCHMARK_SYSTEMS
+
+
+def _avg(vals: list[float]) -> float | None:
+    return round(statistics.mean(vals), 2) if vals else None
+
+
+def _collect_scores(rows: list[dict], system: str, dimension: str) -> list[float]:
+    vals: list[float] = []
+    for row in rows:
+        scores = row.get("scores", {}).get(system, {})
+        if dimension in scores:
+            vals.append(float(scores[dimension]))
+    return vals
+
+
+def _systems_in_judge(rows: list[dict]) -> tuple[str, ...]:
+    found: set[str] = set()
+    for row in rows:
+        found.update(row.get("scores", {}).keys())
+    return tuple(s for s in BENCHMARK_SYSTEMS if s in found)
+
+
+def _avg_scores_for_rows(rows: list[dict], systems: tuple[str, ...]) -> dict[str, dict[str, float | None]]:
+    return {
+        system: {dim: _avg(_collect_scores(rows, system, dim)) for dim in SCORE_DIMENSIONS}
+        for system in systems
+    }
 
 
 def aggregate_judge(rows: list[dict]) -> dict:
     if not rows:
         return {}
 
-    winners = Counter(r.get("winner_system", "tie") for r in rows)
-    total = len(rows)
-
-    by_category: dict[str, Counter] = defaultdict(Counter)
-    qdrant_faith: list[float] = []
-    owui_faith: list[float] = []
-    qdrant_comp: list[float] = []
-    owui_comp: list[float] = []
-    refusal_qdrant = 0
-    refusal_owui = 0
-    unanswerable_n = 0
+    systems = _systems_in_judge(rows)
+    by_category: dict[str, list[dict]] = defaultdict(list)
+    unanswerable_rows: list[dict] = []
 
     for row in rows:
-        cat = row.get("category", "unknown")
-        by_category[cat][row.get("winner_system", "tie")] += 1
-
-        if row.get("answer_qdrant_rag_faithfulness") is not None:
-            qdrant_faith.append(float(row["answer_qdrant_rag_faithfulness"]))
-        if row.get("answer_openwebui_faithfulness") is not None:
-            owui_faith.append(float(row["answer_openwebui_faithfulness"]))
-        if row.get("answer_qdrant_rag_completeness") is not None:
-            qdrant_comp.append(float(row["answer_qdrant_rag_completeness"]))
-        if row.get("answer_openwebui_completeness") is not None:
-            owui_comp.append(float(row["answer_openwebui_completeness"]))
-
+        by_category[row.get("category", "unknown")].append(row)
         if not row.get("answerable", True):
-            unanswerable_n += 1
-            winner = row.get("winner_system")
-            q_ans = row.get("answer_qdrant_rag_faithfulness", 0)
-            o_ans = row.get("answer_openwebui_faithfulness", 0)
-            # lower faithfulness on unanswerable with fabricated answer is bad;
-            # winner tie/both_wrong with refusal phrases handled by judge
-            if winner == "qdrant_rag":
-                refusal_qdrant += 1
-            elif winner == "openwebui":
-                refusal_owui += 1
+            unanswerable_rows.append(row)
 
-    def avg(vals: list[float]) -> float | None:
-        return round(statistics.mean(vals), 3) if vals else None
+    category_avgs = {
+        cat: _avg_scores_for_rows(cat_rows, systems) for cat, cat_rows in by_category.items()
+    }
 
     return {
-        "total_judged": total,
-        "win_rate": {k: round(v / total, 3) for k, v in winners.items()},
-        "win_counts": dict(winners),
-        "by_category": {cat: dict(counts) for cat, counts in by_category.items()},
-        "avg_faithfulness": {
-            "qdrant_rag": avg(qdrant_faith),
-            "openwebui": avg(owui_faith),
-        },
-        "avg_completeness": {
-            "qdrant_rag": avg(qdrant_comp),
-            "openwebui": avg(owui_comp),
-        },
+        "total_judged": len(rows),
+        "avg_scores": _avg_scores_for_rows(rows, systems),
+        "by_category": category_avgs,
         "unanswerable": {
-            "count": unanswerable_n,
-            "refusal_wins_qdrant_rag": refusal_qdrant,
-            "refusal_wins_openwebui": refusal_owui,
+            "count": len(unanswerable_rows),
+            "avg_refusal": {
+                system: _avg(_collect_scores(unanswerable_rows, system, "refusal"))
+                for system in systems
+            },
         },
     }
 
 
+def _systems_in_benchmark(rows: list[dict]) -> tuple[str, ...]:
+    return tuple(s for s in BENCHMARK_SYSTEMS if any(s in r for r in rows))
+
+
 def aggregate_latency(benchmark_rows: list[dict]) -> dict:
-    q_lat = [
-        r["qdrant_rag"]["latency_ms"]
-        for r in benchmark_rows
-        if r.get("qdrant_rag", {}).get("latency_ms")
-    ]
-    o_lat = [
-        r["openwebui"]["latency_ms"]
-        for r in benchmark_rows
-        if r.get("openwebui", {}).get("latency_ms")
-    ]
+    systems = _systems_in_benchmark(benchmark_rows)
 
     def stats(vals: list[float]) -> dict | None:
         if not vals:
@@ -100,7 +89,15 @@ def aggregate_latency(benchmark_rows: list[dict]) -> dict:
             "mean": round(statistics.mean(sorted_v), 1),
         }
 
-    return {"qdrant_rag": stats(q_lat), "openwebui": stats(o_lat)}
+    result: dict[str, dict | None] = {}
+    for system in systems:
+        vals = [
+            r[system]["latency_ms"]
+            for r in benchmark_rows
+            if r.get(system, {}).get("latency_ms")
+        ]
+        result[system] = stats(vals)
+    return result
 
 
 def main() -> int:
@@ -114,10 +111,11 @@ def main() -> int:
     judge_path = args.judge or args.benchmark.parent / "judge_results.jsonl"
     judge_rows = read_jsonl(judge_path) if judge_path.exists() else []
 
+    bench_systems = _systems_in_benchmark(benchmark_rows)
     metrics = {
         "retrieval": {
-            "qdrant_rag": compute_retrieval_metrics(benchmark_rows, system_key="qdrant_rag"),
-            "openwebui": compute_retrieval_metrics(benchmark_rows, system_key="openwebui"),
+            system: compute_retrieval_metrics(benchmark_rows, system_key=system)
+            for system in bench_systems
         },
         "judge": aggregate_judge(judge_rows),
         "latency_ms": aggregate_latency(benchmark_rows),
@@ -126,8 +124,12 @@ def main() -> int:
     output = args.output or args.benchmark.parent / "metrics_summary.json"
     write_json(output, metrics)
     print(f"Metrics: {output}")
-    if metrics["judge"]:
-        print(f"Win rate: {metrics['judge'].get('win_rate')}")
+    judge = metrics.get("judge", {})
+    if judge.get("avg_scores"):
+        for system, scores in judge["avg_scores"].items():
+            overall = scores.get("overall")
+            if overall is not None:
+                print(f"  {system} overall avg: {overall}")
     return 0
 
 

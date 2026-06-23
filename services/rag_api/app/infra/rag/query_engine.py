@@ -46,3 +46,27 @@ class LlamaIndexQueryEngine(QueryEnginePort):
         prompt = build_qa_prompt(question, context_blocks)
         answer = self._llm.complete(prompt)
         return QueryResult(answer=answer, sources=sources)
+
+    def retrieve(self, collection_name: str, question: str, top_k: int) -> list[dict]:
+        index = build_vector_store_index(
+            collection_name,
+            self._qdrant,
+            self._embedding_client,
+        )
+        retriever = index.as_retriever(similarity_top_k=top_k)
+        nodes = retriever.retrieve(question)
+
+        sources: list[dict] = []
+        for node in nodes:
+            meta = node.metadata or {}
+            text = node.get_content()
+            sources.append(
+                {
+                    "source_filename": meta.get("source_filename", "unknown"),
+                    "chunk_index": meta.get("chunk_index"),
+                    "score": getattr(node, "score", None),
+                    "text_preview": text[:300] if text else "",
+                    "text": text,
+                }
+            )
+        return sources

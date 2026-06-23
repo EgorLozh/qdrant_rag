@@ -16,3 +16,10 @@ uploads/
 qdrant_data/
 *.db
 documents
+
+# Benchmark artifacts
+benchmarks/istu/benchmark.env
+benchmarks/istu/corpus_texts.json
+benchmarks/istu/results/
+benchmarks/istu/golden_qa_candidates.jsonl
+benchmarks/istu/golden_qa_rejected.jsonl

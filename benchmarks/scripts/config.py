@@ -33,6 +33,14 @@ def qdrant_rag_timeout(default: float = 600) -> float:
     return timeout_seconds("QDRANT_RAG_TIMEOUT", default)
 
 
+def cursor_cli_rag_timeout(default: float = 600) -> float:
+    return timeout_seconds("CURSOR_CLI_RAG_TIMEOUT", default)
+
+
+def grigory_istu_rag_timeout(default: float = 600) -> float:
+    return timeout_seconds("GRIGORY_ISTU_RAG_TIMEOUT", default)
+
+
 def require_env(key: str) -> str:
     value = os.environ.get(key, "").strip()
     if not value:

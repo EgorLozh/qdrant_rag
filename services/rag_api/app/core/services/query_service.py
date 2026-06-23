@@ -15,3 +15,7 @@ class QueryService:
     def ask(self, collection_name: str, question: str, top_k: int = 5) -> QueryResult:
         self._collections.ensure_exists(collection_name)
         return self._query_engine.query(collection_name, question, top_k)
+
+    def retrieve(self, collection_name: str, question: str, top_k: int = 5) -> list[dict]:
+        self._collections.ensure_exists(collection_name)
+        return self._query_engine.retrieve(collection_name, question, top_k)

@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from scripts.io_utils import read_json, read_jsonl
+from scripts.judge_responses import SCORE_DIMENSIONS
+from scripts.systems import BENCHMARK_SYSTEMS, SYSTEM_LABELS
 
 
 def pct(value: float | None) -> str:
@@ -20,7 +22,27 @@ def pct(value: float | None) -> str:
 def fmt_float(value: float | None) -> str:
     if value is None:
         return "—"
-    return f"{value:.3f}"
+    return f"{value:.2f}"
+
+
+def _overall_gap(row: dict) -> float:
+    scores = row.get("scores", {})
+    overalls = [
+        float(s["overall"])
+        for s in scores.values()
+        if isinstance(s, dict) and s.get("overall") is not None
+    ]
+    if len(overalls) < 2:
+        return 0.0
+    return max(overalls) - min(overalls)
+
+
+def _systems_from_metrics(metrics: dict, benchmark_rows: list[dict]) -> tuple[str, ...]:
+    ret = metrics.get("retrieval", {})
+    from_ret = [s for s in BENCHMARK_SYSTEMS if s in ret]
+    if from_ret:
+        return tuple(from_ret)
+    return tuple(s for s in BENCHMARK_SYSTEMS if benchmark_rows and s in benchmark_rows[0])
 
 
 def generate_report(run_dir: Path) -> str:
@@ -31,92 +53,131 @@ def generate_report(run_dir: Path) -> str:
     metrics = read_json(metrics_path)
     judge_rows = read_jsonl(run_dir / "judge_results.jsonl")
     benchmark_rows = read_jsonl(run_dir / "benchmark_results.jsonl")
+    systems = _systems_from_metrics(metrics, benchmark_rows)
 
-    qdrant_snap = run_dir.parent.parent / "config_snapshot" / "qdrant_rag.json"
-    owui_snap = run_dir.parent.parent / "config_snapshot" / "openwebui.json"
+    snap_dir = run_dir.parent.parent / "config_snapshot"
+    snap_files = {
+        "qdrant_rag": snap_dir / "qdrant_rag.json",
+        "openwebui": snap_dir / "openwebui.json",
+        "cursor_cli_rag": snap_dir / "cursor_cli_rag.json",
+    }
 
     lines = [
-        "# Отчёт: сравнение RAG qdrant_rag vs OpenWebUI (ИЖГТУ)",
+        "# Отчёт: сравнение RAG-систем (ИЖГТУ)",
         "",
         f"**Дата:** {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}  ",
         f"**Run ID:** `{run_dir.name}`  ",
         f"**Вопросов:** {len(benchmark_rows)}  ",
         f"**Оценено judge:** {len(judge_rows)}  ",
+        f"**Системы:** {', '.join(SYSTEM_LABELS.get(s, s) for s in systems)}  ",
         "",
         "## 1. Конфигурации",
         "",
     ]
 
-    if qdrant_snap.exists():
-        lines.append(f"- qdrant_rag snapshot: `{qdrant_snap}`")
-    if owui_snap.exists():
-        lines.append(f"- OpenWebUI snapshot: `{owui_snap}`")
+    for system in systems:
+        snap = snap_files.get(system)
+        if snap and snap.exists():
+            lines.append(f"- {SYSTEM_LABELS.get(system, system)} snapshot: `{snap}`")
 
     lines.extend(["", "## 2. Retrieval", ""])
     ret = metrics.get("retrieval", {})
     lines.append("| Система | Hit@K | MRR | Evidence Recall |")
     lines.append("|---------|-------|-----|-----------------|")
-    for system in ("qdrant_rag", "openwebui"):
+    for system in systems:
         m = ret.get(system, {})
+        label = SYSTEM_LABELS.get(system, system)
         lines.append(
-            f"| {system} | {pct(m.get('hit_at_k'))} | {fmt_float(m.get('mrr'))} | "
+            f"| {label} | {pct(m.get('hit_at_k'))} | {fmt_float(m.get('mrr'))} | "
             f"{pct(m.get('evidence_recall'))} |"
         )
 
-    lines.extend(["", "## 3. OpenAI Judge (pairwise)", ""])
+    lines.extend(["", "## 3. OpenAI Judge (рубрика 1–10)", ""])
     judge = metrics.get("judge", {})
+    judge_systems: tuple[str, ...] = ()
     if judge:
-        win_rate = judge.get("win_rate", {})
-        lines.append("| Исход | Доля |")
-        lines.append("|-------|------|")
-        for outcome, rate in sorted(win_rate.items()):
-            lines.append(f"| {outcome} | {pct(rate)} |")
+        dim_labels = {
+            "faithfulness": "Достоверность",
+            "completeness": "Полнота",
+            "relevance": "Релевантность",
+            "refusal": "Корректность отказа",
+            "overall": "Общая оценка",
+        }
+        judge_systems = tuple(s for s in systems if s in judge.get("avg_scores", {}))
+        header = "| Система | " + " | ".join(dim_labels[d] for d in SCORE_DIMENSIONS) + " |"
+        sep = "|---------|" + "|".join("---" for _ in SCORE_DIMENSIONS) + "|"
+        lines.append(header)
+        lines.append(sep)
+        for system in judge_systems:
+            scores = judge.get("avg_scores", {}).get(system, {})
+            cells = " | ".join(fmt_float(scores.get(d)) for d in SCORE_DIMENSIONS)
+            lines.append(f"| {SYSTEM_LABELS.get(system, system)} | {cells} |")
 
-        lines.extend(["", "### Faithfulness / Completeness (среднее 1–5)", ""])
-        lines.append("| Система | Faithfulness | Completeness |")
-        lines.append("|---------|--------------|--------------|")
-        for system in ("qdrant_rag", "openwebui"):
-            faith = judge.get("avg_faithfulness", {}).get(system)
-            comp = judge.get("avg_completeness", {}).get(system)
-            lines.append(f"| {system} | {fmt_float(faith)} | {fmt_float(comp)} |")
+        unans = judge.get("unanswerable", {})
+        if unans.get("count", 0) > 0:
+            lines.extend(
+                [
+                    "",
+                    f"### Вопросы без ответа в документе (n={unans['count']}) — средняя оценка отказа",
+                    "",
+                    "| Система | Корректность отказа |",
+                    "|---------|----------------------|",
+                ]
+            )
+            for system in judge_systems:
+                ref = unans.get("avg_refusal", {}).get(system)
+                lines.append(f"| {SYSTEM_LABELS.get(system, system)} | {fmt_float(ref)} |")
 
         by_cat = judge.get("by_category", {})
-        if by_cat:
-            lines.extend(["", "### Win-rate по категориям", ""])
-            for cat, counts in by_cat.items():
-                total = sum(counts.values())
-                parts = ", ".join(f"{k}: {v}/{total}" for k, v in counts.items())
-                lines.append(f"- **{cat}**: {parts}")
+        if by_cat and judge_systems:
+            lines.extend(["", "### Средняя общая оценка по категориям", ""])
+            header_cols = " | ".join(SYSTEM_LABELS.get(s, s) for s in judge_systems)
+            lines.append(f"| Категория | {header_cols} |")
+            lines.append("|" + "---|" * (len(judge_systems) + 1))
+            for cat, cat_systems in sorted(by_cat.items()):
+                cells = " | ".join(
+                    fmt_float(cat_systems.get(s, {}).get("overall")) for s in judge_systems
+                )
+                lines.append(f"| {cat} | {cells} |")
 
     lines.extend(["", "## 4. Latency (ms)", ""])
     lat = metrics.get("latency_ms", {})
     lines.append("| Система | p50 | p95 | mean |")
     lines.append("|---------|-----|-----|------|")
-    for system in ("qdrant_rag", "openwebui"):
+    for system in systems:
         s = lat.get(system) or {}
         lines.append(
-            f"| {system} | {s.get('p50', '—')} | {s.get('p95', '—')} | {s.get('mean', '—')} |"
+            f"| {SYSTEM_LABELS.get(system, system)} | {s.get('p50', '—')} | "
+            f"{s.get('p95', '—')} | {s.get('mean', '—')} |"
         )
 
-    lines.extend(["", "## 5. Примеры (judge reasoning)", ""])
-    examples = sorted(judge_rows, key=lambda r: r.get("confidence", 0), reverse=True)[:5]
+    lines.extend(["", "## 5. Примеры (наибольший разрыв общей оценки)", ""])
+    examples = sorted(judge_rows, key=_overall_gap, reverse=True)[:5]
     for ex in examples:
+        scores = ex.get("scores", {})
         lines.extend(
             [
-                f"### {ex.get('id')} — winner: **{ex.get('winner_system')}**",
+                f"### {ex.get('id')} — разрыв общей оценки: {_overall_gap(ex):.0f}",
                 "",
                 f"**Вопрос:** {ex.get('question')}",
                 "",
-                f"**Reasoning:** {ex.get('reasoning', '')}",
-                "",
             ]
         )
+        for system in judge_systems if judge else ():
+            s = scores.get(system, {})
+            lines.extend(
+                [
+                    f"**{SYSTEM_LABELS.get(system, system)}** "
+                    f"(общая оценка={s.get('overall', '—')}): {s.get('reasoning', '')}",
+                    "",
+                ]
+            )
 
     lines.extend(
         [
             "## 6. Выводы",
             "",
-            "_Заполните после анализа: какая система точнее на документах ИЖГТУ и почему._",
+            "_Заполните после анализа: сравните средние по рубрике и разрывы по категориям._",
             "",
         ]
     )

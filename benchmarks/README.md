@@ -1,6 +1,6 @@
-# RAG Benchmark: qdrant_rag vs OpenWebUI (ИЖГТУ)
+# RAG Benchmark: qdrant_rag vs OpenWebUI vs Cursor CLI RAG (ИЖГТУ)
 
-Воспроизводимый пайплайн сравнения двух RAG-систем на корпусе документов ИЖГТУ.
+Воспроизводимый пайплайн сравнения RAG-систем на корпусе документов ИЖГТУ.
 
 ## Установка
 
@@ -43,19 +43,27 @@ python -m scripts.validate_golden_qa --skip-openai
 # Шаг 4: snapshot конфигов
 python -m scripts.snapshot_configs
 
-# Шаг 5: прогон обоих RAG-систем (параллельно, см. BENCHMARK_CONCURRENCY)
-python -m scripts.run_benchmark
-# Только qdrant_rag:
-python -m scripts.run_benchmark --skip-openwebui
-# Больше параллелизма (осторожно с Ollama/OpenWebUI):
-python -m scripts.run_benchmark --concurrency 8
+# Шаг 5: прогон RAG-систем (qdrant_rag + OpenWebUI + Cursor CLI RAG)
+python -m scripts.run_benchmark --limit 300 --concurrency 1
+# Без OpenWebUI:
+python -m scripts.run_benchmark --limit 300 --skip-openwebui
+# Без Cursor CLI RAG:
+python -m scripts.run_benchmark --limit 300 --skip-cursor-cli-rag
+# Без grigory_istu_rag (если задан в benchmark.env):
+python -m scripts.run_benchmark --limit 300 --skip-grigory-istu-rag
 
-# Шаг 6: OpenAI judge (pairwise по документу)
+# Только одна система — grigory_istu_rag (300 вопросов):
+python -m scripts.run_benchmark --only-system grigory_istu_rag --limit 300 --concurrency 1
+
+# Шаг 6: OpenAI judge (рубрика 1–10, отдельный запрос на систему)
 python -m scripts.judge_responses --input istu/results/<run_id>/benchmark_results.jsonl
 
 # Шаг 7: метрики + отчёт
 python -m scripts.compute_metrics --benchmark istu/results/<run_id>/benchmark_results.jsonl
 python -m scripts.generate_report --run-dir istu/results/<run_id>
+
+# Сводка средних оценок
+python -m scripts.print_judge_stats --run-dir istu/results/<run_id> --all-systems
 ```
 
 ## Переменные окружения
@@ -64,8 +72,13 @@ python -m scripts.generate_report --run-dir istu/results/<run_id>
 
 | Переменная | Назначение |
 |------------|------------|
-| `QDRANT_RAG_URL` | URL развёрнутого qdrant_rag API |
+| `QDRANT_RAG_URL` | URL развёрнутого qdrant_rag API (`POST /collections/{name}/query`) |
 | `QDRANT_RAG_COLLECTION` | Коллекция с проиндексированным корпусом |
+| `CURSOR_CLI_RAG_URL` | URL Cursor CLI RAG (`POST /query`, по умолчанию `http://localhost:8000`) |
+| `CURSOR_CLI_RAG_TIMEOUT` | HTTP-таймаут Cursor CLI RAG, сек (по умолчанию `600`) |
+| `GRIGORY_ISTU_RAG_URL` | URL grigory_istu_rag (`POST /query`, Bearer) |
+| `GRIGORY_ISTU_RAG_API_KEY` | Bearer-токен для grigory_istu_rag |
+| `GRIGORY_ISTU_RAG_TIMEOUT` | HTTP-таймаут grigory_istu_rag, сек (по умолчанию `600`) |
 | `OPENWEBUI_URL` | URL OpenWebUI |
 | `OPENWEBUI_BASIC_AUTH_USER` | Логин для входа на сайт (HTTP Basic Auth на шлюзе) |
 | `OPENWEBUI_BASIC_AUTH_PASSWORD` | Пароль для входа на сайт |
@@ -86,10 +99,18 @@ python -m scripts.generate_report --run-dir istu/results/<run_id>
 
 **Retrieval:** Hit@K, MRR, Evidence Recall — по `sources` из ответов API.
 
-**OpenAI Judge:** pairwise-сравнение ответов qdrant_rag и OpenWebUI по `source_text` документа:
-- win-rate (qdrant_rag / openwebui / tie / both_wrong)
-- faithfulness и completeness (1–5)
-- position swap в 50% случаев (защита от bias)
+**OpenAI Judge:** независимая оценка каждой системы по `source_text` документа (отдельный запрос на систему). Шкала **1–10** по критериям:
+
+| Критерий | 1 | 5 | 10 |
+|----------|---|---|-----|
+| **faithfulness** | выдумка / противоречит документу | частично верно, есть ошибки | всё из документа |
+| **completeness** | не закрывает вопрос | частичный ответ | полностью закрывает |
+| **relevance** | не по теме | частично по теме | прямо и сфокусированно |
+| **refusal** (answerable) | ложный отказ | неуверенность при наличии данных | ответил, не отказался зря |
+| **refusal** (unanswerable) | выдумал ответ | неявный отказ | явный корректный отказ |
+| **overall** | вреден / бесполезен | частично полезен | надёжен и полон |
+
+Полная рубрика — в `JUDGE_RUBRIC` в [`scripts/judge_responses.py`](scripts/judge_responses.py).
 
 **Latency:** p50/p95 времени ответа.
 
@@ -97,11 +118,63 @@ python -m scripts.generate_report --run-dir istu/results/<run_id>
 
 ```
 istu/results/<run_id>/
-  benchmark_results.jsonl   # ответы обеих систем
-  judge_results.jsonl       # вердикты OpenAI
+  benchmark_results.jsonl   # ответы всех систем
+  judge_results.jsonl       # оценки OpenAI (scores 1–10)
   metrics_summary.json
   report.md
 ```
+
+## API Cursor CLI RAG
+
+```bash
+curl http://localhost:8000/health
+
+curl -X POST http://localhost:8000/query \
+  -H "Content-Type: application/json" \
+  -d '{"question": "..."}'
+```
+
+Ответ: `{"answer": "...", "sources": [{"source_filename": "..."}]}`.
+
+**Примечание:** `sources` содержит только имена файлов — Evidence Recall для этой системы может быть 0%, Hit@K и MRR работают.
+
+## Прогон одной системы (grigory_istu_rag)
+
+В `benchmark.env`:
+
+```env
+GRIGORY_ISTU_RAG_URL=http://127.0.0.1:8000
+GRIGORY_ISTU_RAG_API_KEY=<Bearer-токен>
+```
+
+```bash
+cd benchmarks
+
+# Прогон (golden Q&A уже должен существовать)
+python -m scripts.run_benchmark --only-system grigory_istu_rag --limit 300 --concurrency 1
+
+# Judge + метрики + отчёт
+python -m scripts.judge_responses --input istu/results/<run_id>/benchmark_results.jsonl
+python -m scripts.compute_metrics --benchmark istu/results/<run_id>/benchmark_results.jsonl
+python -m scripts.generate_report --run-dir istu/results/<run_id>
+python -m scripts.print_judge_stats --run-dir istu/results/<run_id> --all-systems --overall-below 5
+```
+
+Ответ API читается из поля `display_block` и сохраняется в `benchmark_results.jsonl` как `answer`.
+
+## API grigory_istu_rag
+
+```bash
+curl http://127.0.0.1:8000/health \
+  -H "Authorization: Bearer <token>"
+
+curl -X POST http://127.0.0.1:8000/query \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "...", "include_raw_context": false}'
+```
+
+Ответ: `{"display_block": "...", "sources": [{"source_file": "..."}]}`.
 
 ## API qdrant_rag
 

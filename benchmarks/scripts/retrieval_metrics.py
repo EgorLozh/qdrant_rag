@@ -9,8 +9,12 @@ def normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text)
 
 
+def _source_filename(source: dict[str, Any]) -> str:
+    return source.get("source_filename") or source.get("source_file", "")
+
+
 def source_file_hit(sources: list[dict[str, Any]], expected_files: list[str]) -> bool:
-    retrieved = {s.get("source_filename", "") for s in sources}
+    retrieved = {_source_filename(s) for s in sources}
     return any(f in retrieved for f in expected_files)
 
 
@@ -31,7 +35,7 @@ def evidence_in_sources(sources: list[dict[str, Any]], evidence_spans: list[str]
 
 def reciprocal_rank(sources: list[dict[str, Any]], expected_files: list[str]) -> float:
     for i, source in enumerate(sources, start=1):
-        if source.get("source_filename") in expected_files:
+        if _source_filename(source) in expected_files:
             return 1.0 / i
     return 0.0
 

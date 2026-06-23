@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Прогон golden Q&A через qdrant_rag и OpenWebUI."""
+"""Прогон golden Q&A через qdrant_rag, OpenWebUI, Cursor CLI RAG и grigory_istu_rag."""
 
 from __future__ import annotations
 
@@ -16,6 +16,8 @@ from pathlib import Path
 import httpx
 
 from scripts.config import env, golden_qa_path, new_run_dir, openwebui_timeout, qdrant_rag_timeout
+from scripts.cursor_cli_rag import query_cursor_cli_rag, validate_cursor_cli_rag
+from scripts.grigory_istu_rag import query_grigory_istu_rag, validate_grigory_istu_rag
 from scripts.io_utils import read_jsonl, write_json, write_jsonl
 from scripts.openwebui_auth import (
     OpenWebUIAuthError,
@@ -24,6 +26,7 @@ from scripts.openwebui_auth import (
     create_openwebui_client,
     validate_openwebui_session,
 )
+from scripts.systems import BENCHMARK_SYSTEMS, SYSTEM_LOG_NAMES
 
 
 @dataclass(frozen=True)
@@ -35,7 +38,26 @@ class BenchmarkConfig:
     owui_session: OpenWebUISession | None
     owui_kb: str
     skip_openwebui: bool
+    cursor_cli_url: str
+    skip_cursor_cli: bool
+    grigory_url: str
+    grigory_api_key: str
+    skip_grigory: bool
+    only_system: str | None
     retrieval_only: bool
+
+    def active_systems(self) -> tuple[str, ...]:
+        if self.only_system:
+            return (self.only_system,)
+
+        active: list[str] = ["qdrant_rag"]
+        if not self.skip_openwebui and self.owui_url and self.owui_session and self.owui_kb:
+            active.append("openwebui")
+        if not self.skip_cursor_cli and self.cursor_cli_url:
+            active.append("cursor_cli_rag")
+        if not self.skip_grigory and self.grigory_url and self.grigory_api_key:
+            active.append("grigory_istu_rag")
+        return tuple(active)
 
 
 def query_qdrant_rag(
@@ -161,26 +183,41 @@ def _fmt_side(result: dict) -> str:
 def validate_connectivity(cfg: BenchmarkConfig) -> list[str]:
     """Проверка до прогона — не тратить часы на 401."""
     errors: list[str] = []
+    active = cfg.active_systems()
     with httpx.Client(timeout=30) as client:
-        try:
-            resp = client.get(f"{cfg.qdrant_url.rstrip('/')}/health")
-            if resp.status_code != 200:
-                errors.append(f"qdrant_rag /health → HTTP {resp.status_code}")
-        except httpx.HTTPError as exc:
-            errors.append(f"qdrant_rag недоступен: {exc}")
+        if "qdrant_rag" in active:
+            try:
+                resp = client.get(f"{cfg.qdrant_url.rstrip('/')}/health")
+                if resp.status_code != 200:
+                    errors.append(f"qdrant_rag /health → HTTP {resp.status_code}")
+            except httpx.HTTPError as exc:
+                errors.append(f"qdrant_rag недоступен: {exc}")
 
-        if cfg.skip_openwebui or not cfg.owui_url or not cfg.owui_session:
-            return errors
+        if "openwebui" in active:
+            try:
+                validate_openwebui_session(cfg.owui_url, cfg.owui_session)  # type: ignore[arg-type]
+                if not env("OPENWEBUI_MODEL", "").strip():
+                    print(
+                        "WARN: OPENWEBUI_MODEL не задан — укажите id модели из OpenWebUI",
+                        file=sys.stderr,
+                    )
+            except OpenWebUIAuthError as exc:
+                errors.append(str(exc))
 
-        try:
-            validate_openwebui_session(cfg.owui_url, cfg.owui_session)
-            if not env("OPENWEBUI_MODEL", "").strip():
-                print(
-                    "WARN: OPENWEBUI_MODEL не задан — укажите id модели из OpenWebUI",
-                    file=sys.stderr,
+        if "cursor_cli_rag" in active:
+            try:
+                validate_cursor_cli_rag(cfg.cursor_cli_url, client=client)
+            except (httpx.HTTPError, RuntimeError) as exc:
+                errors.append(f"cursor_cli_rag недоступен: {exc}")
+
+        if "grigory_istu_rag" in active:
+            try:
+                validate_grigory_istu_rag(
+                    cfg.grigory_url, cfg.grigory_api_key, client=client
                 )
-        except OpenWebUIAuthError as exc:
-            errors.append(str(exc))
+            except (httpx.HTTPError, RuntimeError) as exc:
+                errors.append(f"grigory_istu_rag недоступен: {exc}")
+
     return errors
 
 
@@ -236,41 +273,101 @@ def _query_owui_safe(cfg: BenchmarkConfig, question: str) -> dict:
             }
 
 
+def _query_cursor_cli_safe(client: httpx.Client, cfg: BenchmarkConfig, question: str) -> dict:
+    if cfg.skip_cursor_cli or not cfg.cursor_cli_url:
+        return {"status": "skipped", "answer": "", "sources": []}
+
+    t0 = time.perf_counter()
+    try:
+        return query_cursor_cli_rag(client, cfg.cursor_cli_url, question)
+    except httpx.HTTPError as exc:
+        latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+        return {
+            "status": "error",
+            "error": str(exc),
+            "answer": "",
+            "sources": [],
+            "latency_ms": latency_ms,
+        }
+
+
+def _query_grigory_safe(client: httpx.Client, cfg: BenchmarkConfig, question: str) -> dict:
+    if cfg.skip_grigory or not (cfg.grigory_url and cfg.grigory_api_key):
+        return {"status": "skipped", "answer": "", "sources": []}
+
+    t0 = time.perf_counter()
+    try:
+        return query_grigory_istu_rag(
+            client, cfg.grigory_url, cfg.grigory_api_key, question
+        )
+    except httpx.HTTPError as exc:
+        latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+        return {
+            "status": "error",
+            "error": str(exc),
+            "answer": "",
+            "sources": [],
+            "latency_ms": latency_ms,
+        }
+
+
+def _query_system_safe(
+    system: str, client: httpx.Client, cfg: BenchmarkConfig, question: str
+) -> dict:
+    if system == "qdrant_rag":
+        return _query_qdrant_safe(client, cfg, question)
+    if system == "openwebui":
+        return _query_owui_safe(cfg, question)
+    if system == "cursor_cli_rag":
+        return _query_cursor_cli_safe(client, cfg, question)
+    if system == "grigory_istu_rag":
+        return _query_grigory_safe(client, cfg, question)
+    raise ValueError(f"Неизвестная система: {system}")
+
+
 def process_row(index: int, row: dict, cfg: BenchmarkConfig, total: int) -> tuple[int, dict]:
-    """Один вопрос: qdrant_rag и OpenWebUI параллельно."""
+    """Один вопрос: все активные RAG-системы параллельно."""
     qid = row.get("id", f"q_{index}")
     question = row["question"]
     preview = question[:50]
+    active = cfg.active_systems()
     print(f"[{index}/{total}] {qid}: запрос… | {preview}…", flush=True)
 
     t0_row = time.perf_counter()
-    qdrant_result: dict = {}
-    owui_result: dict = {}
+    results: dict[str, dict] = {}
 
     with httpx.Client() as client:
-        with ThreadPoolExecutor(max_workers=2) as inner:
-            fut_qdrant = inner.submit(_query_qdrant_safe, client, cfg, question)
-            fut_owui = inner.submit(_query_owui_safe, cfg, question)
-            pending = {fut_qdrant: "qdrant", fut_owui: "openwebui"}
-            for fut in as_completed(pending):
-                side = pending[fut]
+        with ThreadPoolExecutor(max_workers=max(1, len(active))) as inner:
+            futures = {
+                inner.submit(_query_system_safe, system, client, cfg, question): system
+                for system in active
+            }
+            for fut in as_completed(futures):
+                system = futures[fut]
                 result = fut.result()
-                if side == "qdrant":
-                    qdrant_result = result
-                else:
-                    owui_result = result
+                results[system] = result
+                log_name = SYSTEM_LOG_NAMES.get(system, system)
                 print(
-                    f"[{index}/{total}] {qid}: {side} → {_fmt_side(result)}",
+                    f"[{index}/{total}] {qid}: {log_name} → {_fmt_side(result)}",
                     flush=True,
                 )
 
     total_ms = round((time.perf_counter() - t0_row) * 1000, 1)
-    entry = {**row, "qdrant_rag": qdrant_result, "openwebui": owui_result}
+    entry = {**row}
+    for system in BENCHMARK_SYSTEMS:
+        if system in results:
+            entry[system] = results[system]
+        elif system not in active:
+            entry[system] = {"status": "skipped", "answer": "", "sources": []}
+
+    parts = ", ".join(
+        f"{SYSTEM_LOG_NAMES.get(s, s)}={_fmt_side(results[s])}" for s in active if s in results
+    )
     print(
-        f"[{index}/{total}] {qid}: готово за {_fmt_duration(total_ms)} "
-        f"(qdrant={_fmt_side(qdrant_result)}, owui={_fmt_side(owui_result)}) | {preview}…",
+        f"[{index}/{total}] {qid}: готово за {_fmt_duration(total_ms)} ({parts}) | {preview}…",
         flush=True,
     )
+    owui_result = results.get("openwebui", {})
     if owui_result.get("status") == "error" and "401" in str(owui_result.get("error", "")):
         print(
             "      ↳ OpenWebUI 401 — BASIC_AUTH (сайт) и/или OPENWEBUI_API_KEY (API)",
@@ -295,6 +392,14 @@ def main() -> int:
     parser.add_argument("--run-dir", type=Path, default=None)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--skip-openwebui", action="store_true")
+    parser.add_argument("--skip-cursor-cli-rag", action="store_true")
+    parser.add_argument("--skip-grigory-istu-rag", action="store_true")
+    parser.add_argument(
+        "--only-system",
+        choices=BENCHMARK_SYSTEMS,
+        default=None,
+        help="Запустить только одну систему (напр. grigory_istu_rag)",
+    )
     parser.add_argument("--retrieval-only", action="store_true")
     parser.add_argument(
         "--concurrency",
@@ -325,7 +430,11 @@ def main() -> int:
     run_dir = args.run_dir or new_run_dir()
 
     owui_session: OpenWebUISession | None = None
-    if not args.skip_openwebui and env("OPENWEBUI_URL", ""):
+    need_owui = (
+        args.only_system == "openwebui"
+        or (args.only_system is None and not args.skip_openwebui)
+    )
+    if need_owui and env("OPENWEBUI_URL", ""):
         try:
             owui_session = build_openwebui_session()
             validate_openwebui_session(env("OPENWEBUI_URL", ""), owui_session)
@@ -342,9 +451,30 @@ def main() -> int:
         owui_url=env("OPENWEBUI_URL", ""),
         owui_session=owui_session,
         owui_kb=env("OPENWEBUI_KB_ID", ""),
-        skip_openwebui=args.skip_openwebui,
+        skip_openwebui=args.skip_openwebui or args.only_system not in (None, "openwebui"),
+        cursor_cli_url=env("CURSOR_CLI_RAG_URL", "http://localhost:8000"),
+        skip_cursor_cli=args.skip_cursor_cli_rag or args.only_system not in (None, "cursor_cli_rag"),
+        grigory_url=env("GRIGORY_ISTU_RAG_URL", ""),
+        grigory_api_key=env("GRIGORY_ISTU_RAG_API_KEY", ""),
+        skip_grigory=args.skip_grigory_istu_rag
+        or args.only_system not in (None, "grigory_istu_rag"),
+        only_system=args.only_system,
         retrieval_only=args.retrieval_only,
     )
+
+    if args.only_system == "grigory_istu_rag":
+        if not cfg.grigory_url.strip():
+            print(
+                "GRIGORY_ISTU_RAG_URL не задан (benchmark.env или .env в корне репо)",
+                file=sys.stderr,
+            )
+            return 1
+        if not cfg.grigory_api_key:
+            print(
+                "GRIGORY_ISTU_RAG_API_KEY не задан в benchmark.env",
+                file=sys.stderr,
+            )
+            return 1
 
     write_json(run_dir / "golden_qa_hash.json", {"sha256": file_hash(golden_path), "count": len(rows)})
 
@@ -355,15 +485,21 @@ def main() -> int:
                 print(f"Preflight FAIL: {err}", file=sys.stderr)
             print(
                 "\nИсправьте benchmark.env и повторите. "
-                "Только qdrant_rag: --skip-openwebui",
+                "Только qdrant_rag: --skip-openwebui. "
+                "Только grigory_istu_rag: --only-system grigory_istu_rag",
                 file=sys.stderr,
             )
             return 1
 
     concurrency = max(1, args.concurrency)
+    active = cfg.active_systems()
     print(
         f"Вопросов: {len(rows)} | concurrency: {concurrency} | "
-        f"qdrant={cfg.qdrant_url} | owui={'off' if cfg.skip_openwebui else cfg.owui_url}",
+        f"системы: {', '.join(active)} | "
+        f"qdrant={cfg.qdrant_url if 'qdrant_rag' in active else 'off'} | "
+        f"owui={cfg.owui_url if 'openwebui' in active else 'off'} | "
+        f"cursor_cli={cfg.cursor_cli_url if 'cursor_cli_rag' in active else 'off'} | "
+        f"grigory={cfg.grigory_url if 'grigory_istu_rag' in active else 'off'}",
         flush=True,
     )
 

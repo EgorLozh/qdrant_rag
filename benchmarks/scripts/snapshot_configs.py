@@ -11,6 +11,7 @@ from pathlib import Path
 import httpx
 
 from scripts.config import config_snapshot_dir, env
+from scripts.cursor_cli_rag import validate_cursor_cli_rag
 from scripts.io_utils import write_json
 from scripts.openwebui_auth import (
     OpenWebUIAuthError,
@@ -76,6 +77,18 @@ def snapshot_openwebui(base_url: str, session, kb_id: str) -> dict:
     return data
 
 
+def snapshot_cursor_cli_rag(client: httpx.Client, base_url: str) -> dict:
+    base_url = base_url.rstrip("/")
+    data: dict = {
+        "url": base_url,
+        "captured_at": datetime.now(timezone.utc).isoformat(),
+    }
+    health = client.get(f"{base_url}/health", timeout=15)
+    health.raise_for_status()
+    data["health"] = health.json()
+    return data
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Snapshot конфигураций RAG-систем")
     parser.add_argument("--output-dir", type=Path, default=None)
@@ -86,6 +99,7 @@ def main() -> int:
     collection = env("QDRANT_RAG_COLLECTION", "istu_eval")
     owui_url = env("OPENWEBUI_URL", "")
     owui_kb = env("OPENWEBUI_KB_ID", "")
+    cursor_cli_url = env("CURSOR_CLI_RAG_URL", "")
 
     with httpx.Client() as client:
         try:
@@ -107,6 +121,14 @@ def main() -> int:
                 return 1
         else:
             print("OPENWEBUI_URL не задан — пропуск", file=sys.stderr)
+
+        if cursor_cli_url:
+            try:
+                snap = snapshot_cursor_cli_rag(client, cursor_cli_url)
+                write_json(output_dir / "cursor_cli_rag.json", snap)
+                print(f"cursor_cli_rag: {output_dir / 'cursor_cli_rag.json'}")
+            except (httpx.HTTPError, RuntimeError) as exc:
+                print(f"cursor_cli_rag недоступен: {exc}", file=sys.stderr)
 
     return 0
 
